@@ -1,4 +1,4 @@
-def test_create_interview(client):
+﻿def test_create_interview(client):
     candidate_response = client.post(
         "/api/v1/candidates/",
         json={
@@ -102,6 +102,145 @@ def test_get_interview(client):
 def test_get_missing_interview(client):
     response = client.get(
         "/api/v1/interviews/00000000-0000-0000-0000-000000000000"
+    )
+
+    assert response.status_code == 404
+
+def test_start_interview(client):
+    candidate_response = client.post(
+        "/api/v1/candidates/",
+        json={
+            "full_name": "Start Interview Candidate",
+            "email": "start.interview@example.com",
+        },
+    )
+    candidate_id = candidate_response.json()["id"]
+
+    interview_response = client.post(
+        "/api/v1/interviews/",
+        json={
+            "candidate_id": candidate_id,
+            "interview_type": "AI",
+            "job_title": "Software Engineer",
+        },
+    )
+    interview_id = interview_response.json()["id"]
+
+    response = client.post(
+        f"/api/v1/interviews/{interview_id}/start"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "IN_PROGRESS"
+    assert response.json()["started_at"] is not None
+    assert response.json()["completed_at"] is None
+
+
+def test_complete_interview(client):
+    candidate_response = client.post(
+        "/api/v1/candidates/",
+        json={
+            "full_name": "Complete Interview Candidate",
+            "email": "complete.interview@example.com",
+        },
+    )
+    candidate_id = candidate_response.json()["id"]
+
+    interview_response = client.post(
+        "/api/v1/interviews/",
+        json={
+            "candidate_id": candidate_id,
+            "interview_type": "AI",
+            "job_title": "Backend Engineer",
+        },
+    )
+    interview_id = interview_response.json()["id"]
+
+    client.post(
+        f"/api/v1/interviews/{interview_id}/start"
+    )
+
+    response = client.post(
+        f"/api/v1/interviews/{interview_id}/complete"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "COMPLETED"
+    assert response.json()["started_at"] is not None
+    assert response.json()["completed_at"] is not None
+
+
+def test_start_already_started_interview(client):
+    candidate_response = client.post(
+        "/api/v1/candidates/",
+        json={
+            "full_name": "Already Started Candidate",
+            "email": "already.started@example.com",
+        },
+    )
+    candidate_id = candidate_response.json()["id"]
+
+    interview_response = client.post(
+        "/api/v1/interviews/",
+        json={
+            "candidate_id": candidate_id,
+            "interview_type": "AI",
+            "job_title": "Software Engineer",
+        },
+    )
+    interview_id = interview_response.json()["id"]
+
+    client.post(
+        f"/api/v1/interviews/{interview_id}/start"
+    )
+
+    response = client.post(
+        f"/api/v1/interviews/{interview_id}/start"
+    )
+
+    assert response.status_code == 400
+
+
+def test_complete_not_started_interview(client):
+    candidate_response = client.post(
+        "/api/v1/candidates/",
+        json={
+            "full_name": "Not Started Candidate",
+            "email": "not.started@example.com",
+        },
+    )
+    candidate_id = candidate_response.json()["id"]
+
+    interview_response = client.post(
+        "/api/v1/interviews/",
+        json={
+            "candidate_id": candidate_id,
+            "interview_type": "AI",
+            "job_title": "Software Engineer",
+        },
+    )
+    interview_id = interview_response.json()["id"]
+
+    response = client.post(
+        f"/api/v1/interviews/{interview_id}/complete"
+    )
+
+    assert response.status_code == 400
+
+
+def test_start_missing_interview(client):
+    response = client.post(
+        "/api/v1/interviews/"
+        "00000000-0000-0000-0000-000000000000/start"
+    )
+
+    assert response.status_code == 404
+
+
+def test_complete_missing_interview(client):
+    response = client.post(
+        "/api/v1/interviews/"
+        "00000000-0000-0000-0000-000000000000/complete"
     )
 
     assert response.status_code == 404

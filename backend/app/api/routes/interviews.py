@@ -1,3 +1,4 @@
+
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -37,3 +38,27 @@ def get_interview(
     db: Session = Depends(get_db),
 ):
     return InterviewService.get_interview(db, interview_id)
+
+
+@router.post(
+    "/{interview_id}/start",
+    response_model=InterviewResponse,
+    status_code=status.HTTP_200_OK,
+)
+def start_interview(
+    interview_id: UUID,
+    db: Session = Depends(get_db),
+):
+    return InterviewService.start_interview(db, interview_id)
+
+
+@router.post(
+    "/{interview_id}/complete",
+    response_model=InterviewResponse,
+    status_code=status.HTTP_200_OK,
+)
+def complete_interview(
+    interview_id: UUID,
+    db: Session = Depends(get_db),
+):
+    return InterviewService.complete_interview(db, interview_id)

@@ -1,9 +1,11 @@
+
 from uuid import UUID
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.interview import Interview
+from app.models.interview import Interview, InterviewStatus
 from app.schemas.interview import InterviewCreate
 
 
@@ -51,3 +53,29 @@ class InterviewRepository:
         )
 
         return list(db.scalars(statement).all())
+
+    @staticmethod
+    def start_interview(
+        db: Session,
+        interview: Interview,
+    ) -> Interview:
+        interview.status = InterviewStatus.IN_PROGRESS
+        interview.started_at = datetime.now(timezone.utc)
+
+        db.commit()
+        db.refresh(interview)
+
+        return interview
+
+    @staticmethod
+    def complete_interview(
+        db: Session,
+        interview: Interview,
+    ) -> Interview:
+        interview.status = InterviewStatus.COMPLETED
+        interview.completed_at = datetime.now(timezone.utc)
+
+        db.commit()
+        db.refresh(interview)
+
+        return interview
