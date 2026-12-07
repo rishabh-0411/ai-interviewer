@@ -20,7 +20,7 @@ from app.models import (
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/ai_interviewer_test",
+    "postgresql+pg8000://postgres:postgres@localhost:5432/ai_interviewer_test",
 )
 
 test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)

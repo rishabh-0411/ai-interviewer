@@ -56,3 +56,17 @@ class InterviewAnswerResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class InterviewQuestionGenerationRequest(BaseModel):
+    job_title: str = Field(min_length=2, max_length=200)
+    job_description: str = Field(min_length=20, max_length=10000)
+    total_questions: int = Field(default=10, ge=1, le=30)
+    difficulty: str = Field(default="MEDIUM")
+    include_behavioral: bool = True
+    include_technical: bool = True
+
+
+class GeneratedQuestion(BaseModel):
+    question_text: str = Field(min_length=10)
+    question_type: QuestionType

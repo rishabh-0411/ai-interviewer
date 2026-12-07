@@ -1,3 +1,4 @@
+
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +17,7 @@ class Settings(BaseSettings):
     backend_port: int = 8000
 
     database_url: str
+    gemini_api_key: str
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
